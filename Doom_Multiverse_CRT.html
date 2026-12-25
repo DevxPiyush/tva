@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doom — Multiverse Collapse</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { width:100%; height:100%; margin:0; overflow:hidden; background:transparent; }
+  body { display:grid; place-items:center; }
+  .screen {
+    width:100%;height:100%;position:relative;overflow:hidden;
+    isolation:isolate;background:transparent;
+  }
+  .art {
+    position:absolute;left:9%;top:4%;width:82%;height:92%;
+    object-fit:contain; transform: scale(1.015);
+    animation: drift 17s ease-in-out infinite alternate;
+  }
+  .energy {
+    animation: energy 5.7s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+  .glow-bg { animation: atmosphere 7s ease-in-out infinite alternate; }
+  .power-surge {
+    stroke-dasharray: 9 72;
+    stroke-dashoffset: 0;
+    animation: charge 7s linear infinite;
+  }
+  .power-surge:nth-child(2n){animation-duration:9s;animation-direction:reverse}
+  .doom {
+    filter:url(#fringe);
+    transform-box:fill-box;transform-origin:center;
+    animation: doom-glitch 3.2s steps(1,end) infinite;
+  }
+  .stars { animation: stars 3.5s ease-in-out infinite alternate; }
+  .crt, .phosphor, .vignette, .light-leak, .sweep, .noise {
+    position:absolute;inset:0;pointer-events:none;
+  }
+  .crt {
+    background:repeating-linear-gradient(to bottom,rgba(10,4,5,.20) 0px,rgba(10,4,5,.20) 1px,transparent 2px,transparent 5px);
+    mix-blend-mode:multiply;opacity:.58;
+  }
+  .phosphor {
+    background: repeating-linear-gradient(90deg,#f33a 0px,#f33a .5px,#3ff8 .5px,#3ff8 1px,transparent 1px,transparent 3px);
+    mix-blend-mode:soft-light;opacity:.08;
+  }
+  .light-leak {
+    background:radial-gradient(ellipse at 50% 45%,rgba(255,231,161,.12),transparent 64%),
+               radial-gradient(ellipse at 14% 72%,#e48f681c,transparent 53%);
+    mix-blend-mode:screen;animation:light 8s ease-in-out infinite alternate;
+  }
+  .vignette {
+    background:radial-gradient(ellipse at center,transparent 42%,#1b101136 72%,#080507aa 114%);
+  }
+  .sweep {
+    height:18%;inset:auto 0;top:-20%;
+    background:linear-gradient(180deg,transparent,#ffe4db0a,transparent);
+    animation:sweep 8s linear infinite;
+  }
+  .noise { opacity:.045; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E"); mix-blend-mode:screen;}
+  .screen::after {
+    content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;
+    background:repeating-linear-gradient(to bottom,transparent 0 16px,rgba(255,30,42,.52) 17px 18px,transparent 19px 43px);
+    mix-blend-mode:screen;animation:signal-tear 2.8s steps(1,end) infinite;
+  }
+  @keyframes drift { 0%{transform:scale(1.015)} 100%{transform:scale(1.055) translate(-.4%, .25%)} }
+  @keyframes energy { 0%,100%{opacity:.89} 26%{opacity:1} 29%{opacity:.82} 34%{opacity:1} 72%{opacity:.92} }
+  @keyframes atmosphere { from{opacity:.84} to{opacity:1} }
+  @keyframes charge { to{stroke-dashoffset:-162} }
+  @keyframes stars { from{opacity:.5} to{opacity:1} }
+  @keyframes light { from{opacity:.4} to{opacity:1} }
+  @keyframes sweep { to{top:120%} }
+  @keyframes doom-glitch {
+    0%,18%,19%,47%,48%,76%,77%,100% { transform:translate(0,0);clip-path:inset(0); }
+    18.3% { transform:translate(-2px,0);clip-path:inset(18% 0 70%); }
+    18.6% { transform:translate(2px,0);clip-path:inset(47% 0 40%); }
+    47.2% { transform:translate(3px,0);clip-path:inset(63% 0 20%); }
+    47.5% { transform:translate(-1px,0);clip-path:inset(0); }
+    76.2% { transform:translate(-3px,0);clip-path:inset(31% 0 55%); }
+    76.5% { transform:translate(1px,0);clip-path:inset(0); }
+  }
+  @keyframes signal-tear {
+    0%,17%,19%,46%,48%,75%,78%,100% { opacity:0;transform:translateX(0); }
+    18% { opacity:.72;transform:translateX(-3px);clip-path:inset(18% 0 70%); }
+    47% { opacity:.56;transform:translateX(2px);clip-path:inset(62% 0 19%); }
+    76% { opacity:.66;transform:translateX(-2px);clip-path:inset(39% 0 48%); }
+  }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after{animation:none!important} }
+</style>
+</head>
+<body>
+<main class="screen" aria-label="Animated retro pixel-art portrait of Doctor Doom against branching cosmic energy">
+<svg class="art" viewBox="0 0 240 135" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A dark hooded metal-masked figure with glowing cosmic branches">
+<defs>
+  <radialGradient id="space" cx="38%" cy="58%" r="86%">
+    <stop offset="0" stop-color="#705344"/>
+    <stop offset=".44" stop-color="#5e3831"/>
+    <stop offset=".72" stop-color="#3a2423"/>
+    <stop offset="1" stop-color="#21151a"/>
+  </radialGradient>
+  <radialGradient id="mist" cx="48%" cy="52%" r="64%">
+    <stop offset="0" stop-color="#a47d54" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#cf6b48" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="energyColor" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#dcbf87"/>
+    <stop offset=".3" stop-color="#e4b4bf"/>
+    <stop offset=".64" stop-color="#c895b5"/>
+    <stop offset="1" stop-color="#fbd0a0"/>
+  </linearGradient>
+  <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#262924"/>
+    <stop offset=".4" stop-color="#32342d"/>
+    <stop offset="1" stop-color="#555040"/>
+  </linearGradient>
+  <linearGradient id="steel" x1=".1" y1="0" x2=".9" y2="1">
+    <stop stop-color="#f4ede0"/>
+    <stop offset=".42" stop-color="#cfcec1"/>
+    <stop offset="1" stop-color="#8e9b96"/>
+  </linearGradient>
+  <linearGradient id="steelSide" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#e5e4d7"/>
+    <stop offset=".5" stop-color="#b8bdb4"/>
+    <stop offset="1" stop-color="#747c73"/>
+  </linearGradient>
+  <filter id="wideGlow" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="4.2"/>
+  </filter>
+  <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="1.25"/>
+  </filter>
+  <filter id="starGlow" x="-200%" y="-200%" width="500%" height="500%">
+    <feGaussianBlur stdDeviation=".55" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="fringe" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+    <feDropShadow dx="-0.55" dy=".08" stdDeviation=".18" flood-color="#78ddd2" flood-opacity=".78"/>
+    <feDropShadow dx=".48" dy=".08" stdDeviation=".2" flood-color="#e59072" flood-opacity=".55"/>
+  </filter>
+  <!-- Branching paths are drawn once, then reused to make the outer bloom and bright core. -->
+  <g id="timeline" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-10 -7 C9 6 19 17 41 29 S68 53 69 83"/>
+    <path d="M24 -7 C34 12 46 28 51 51 C55 65 51 76 54 84"/>
+    <path d="M-7 17 C12 23 26 26 40 26 C51 26 59 33 62 43"/>
+    <path d="M12 51 C19 40 31 34 43 37 C53 41 63 46 69 59"/>
+    <path d="M-4 54 C11 58 25 68 36 78 C48 89 61 92 67 102"/>
+    <path d="M0 117 C12 89 28 81 39 80"/>
+    <path d="M25 63 C32 72 43 78 59 86"/>
+    <path d="M-7 79 C9 68 24 76 38 81"/>
+    <path d="M79 -9 C67 8 56 11 58 27 C58 38 60 44 66 53"/>
+    <path d="M60 13 C63 2 76 5 84 15"/>
+    <path d="M87 -8 C98 5 108 13 119 21 C145 38 151 56 170 69 C188 87 174 103 171 130"/>
+    <path d="M145 -8 C137 10 127 12 119 15 C104 18 104 30 105 35"/>
+    <path d="M126 -6 C123 7 110 18 115 30"/>
+    <path d="M176 -11 C183 4 162 22 165 36 C173 54 170 69 175 91"/>
+    <path d="M210 -9 C205 5 206 16 210 25 C213 37 197 43 198 54 C199 64 192 73 176 89"/>
+    <path d="M241 -8 C225 12 216 23 202 28 C190 32 179 31 169 35"/>
+    <path d="M240 24 C225 37 216 45 203 50 C200 53 198 60 196 66"/>
+    <path d="M245 67 C220 61 200 70 177 90"/>
+    <path d="M204 33 C193 32 183 21 171 34"/>
+    <path d="M198 81 C199 98 184 109 176 112"/>
+    <path d="M246 130 C221 117 203 108 190 109 C182 109 175 112 171 120"/>
+  </g>
+  <g id="thinTimeline" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-5 5 Q10 13 18 35"/>
+    <path d="M24 46 Q38 58 52 53"/>
+    <path d="M32 95 Q39 106 48 108"/>
+    <path d="M63 8 Q80 -2 93 13"/>
+    <path d="M97 5 Q99 17 91 31"/>
+    <path d="M149 50 Q142 62 134 62"/>
+    <path d="M172 35 Q190 27 201 37"/>
+    <path d="M183 96 Q185 113 215 103"/>
+    <path d="M208 105 Q217 98 217 92"/>
+    <path d="M204 32 Q220 17 223 9"/>
+  </g>
+  <!-- Portrait outline: deliberately stepped, as in classic large-pixel artwork. -->
+  <path id="outline" d="M92 15H97V17H102V19H106V21H111V24H115V27H119V30H122V34H125V38H128V44H130V50H132V55H134V61H136V68H138V75H141V79H148V78H154V80H160V83H165V87H169V91H174V96H178V103H181V111H183V120H186V135H29V128H31V119H35V112H40V106H44V99H48V94H54V91H62V87H66V84H64V80H63V74H66V70H71V67H69V64H67V59H68V54H70V48H73V43H76V38H79V33H83V27H86V23H89V19H92Z"/>
+</defs>
+
+<g class="doom" shape-rendering="crispEdges">
+  <!-- Base cloak, hood, shadow mass. -->
+  <use href="#outline" fill="url(#cloth)" />
+  <path fill="#262925" d="M92 15H97V17H101V21H104V25H108V29H111V34H115V39H118V43H120V47H124V50H127V54H129V60H130V68H126V73H121V78H115V81H108V85H97V88H83V86H74V82H68V77H70V72H76V68H72V65H69V60H70V55H73V49H76V43H79V38H82V33H85V27H88V23H91Z"/>
+  <!-- Deep inner folds. -->
+  <path fill="#202521" d="M91 23H94V19H97V25H100V31H102V36H105V42H107V50H109V55H107V60H111V65H108V72H113V76H108V82H99V85H89V82H78V78H74V74H78V69H75V64H72V59H74V53H76V48H79V43H81V38H84V32H88V27H91Z"/>
+  <path fill="#292d27" d="M66 81H75V84H88V88H102V89H117V85H133V82H141V84H151V83H160V87H169V92H164V95H155V97H146V101H132V104H115V105H100V103H83V100H74V96H64V91H62V86H66Z"/>
+  <!-- Left rim light: a thin irregular stair-step, with cool steel fringe. -->
+  <path fill="#b4c3b9" d="M91 19H93V23H90V27H87V32H84V37H81V42H78V48H75V54H72V60H70V64H68V59H69V54H71V48H74V43H77V38H80V33H83V27H86V23H89V19Z"/>
+  <path fill="#eee9d8" d="M92 18H94V20H92V23H90V26H88V29H86V33H84V36H82V39H80V43H78V48H76V51H74V55H72V59H70V55H72V49H74V45H77V40H80V35H83V30H86V25H89V21H91Z"/>
+  <path fill="#697d74" d="M94 17H97V18H94ZM87 28H89V30H86V33H84V32H86V29ZM77 43H80V45H78V48H76V47H77ZM70 59H72V63H73V65H70Z"/>
+  <!-- Right hood face: broad irregular light with small notches. -->
+  <path fill="url(#steel)" d="M97 16H102V18H106V20H111V23H115V26H119V29H122V33H125V37H127V42H129V48H127V51H125V53H122V50H120V47H118V44H116V41H114V38H111V35H109V32H106V28H104V26H101V22H99V19H97Z"/>
+  <path fill="#e5e2d3" d="M99 17H103V19H108V21H112V23H116V26H120V30H122V33H124V37H126V39H124V37H121V34H118V32H115V28H111V26H108V24H104V22H102V19H99Z"/>
+  <path fill="#9eaaa2" d="M106 22H108V24H106ZM124 41H126V44H125V46H123V44H122V43H124ZM120 48H122V50H124V52H122V50H120Z"/>
+  <path fill="#e7e5dc" d="M130 49H131V55H132V59H134V64H135V68H137V72H135V75H131V77H127V76H125V73H123V69H126V65H127V60H128V55H130Z"/>
+  <path fill="#bdc4ba" d="M129 62H131V67H133V69H136V72H134V74H131V76H127V74H125V72H129Z"/>
+  <path fill="#f2e9da" d="M132 65H134V68H135V70H133V69H132Z"/>
+  <!-- Face largely obscured by black hood, with a few metal planes catching the light. -->
+  <path fill="#313631" d="M85 46H89V44H98V45H103V48H108V53H113V59H115V65H113V70H108V73H102V78H94V76H88V72H83V67H82V59H84V51H85Z"/>
+  <path fill="#242823" d="M93 49H101V51H105V55H110V59H111V64H107V70H104V72H99V75H92V72H88V69H86V62H87V55H90Z"/>
+  <!-- Eye slit and bridge of nose. -->
+  <path fill="#f2eee1" d="M92 55H97V56H96V58H94V57H92Z"/>
+  <path fill="#c5c8bc" d="M103 49H105V53H106V58H105V57H104V53H103Z"/>
+  <path fill="#737b71" d="M94 58H96V59H94ZM105 54H107V58H106V60H105Z"/>
+  <path fill="#e3e4d8" d="M109 56H111V57H113V60H114V63H115V68H113V66H110V64H107V63H109V61H111V59H110Z"/>
+  <path fill="#a0ada2" d="M110 61H112V63H110V64H109V63H108V62H110ZM113 63H114V67H113Z"/>
+  <path fill="#d1d6c8" d="M109 71H111V73H112V75H114V78H112V80H108V79H106V77H108V75H110V74H109Z"/>
+  <path fill="#f0e9d7" d="M110 72H111V74H112V76H111V78H109V76H108V75H110Z"/>
+  <!-- Cheek/rim reflections. -->
+  <path fill="url(#steelSide)" d="M70 60H78V62H80V65H82V67H80V70H75V68H73V66H71V64H69V62H70Z"/>
+  <path fill="#eee9dd" d="M72 61H78V62H80V64H81V66H79V67H75V66H73V64H71V62H72Z"/>
+  <path fill="url(#steel)" d="M68 79H76V80H79V82H82V84H84V86H80V85H77V84H72V83H70V81H68Z"/>
+  <path fill="#a5b6a9" d="M68 87H71V88H68ZM83 92H88V93H83Z"/>
+  <path fill="#634139" d="M98 78H101V81H104V85H103V88H101V86H99V82H98Z"/>
+  <path fill="#8b5547" d="M100 77H101V81H100Z"/>
+  <!-- Collar's light contours wrap around the neck and fall across the chest. -->
+  <path fill="#a9b4a9" d="M110 87H116V86H121V85H126V84H133V82H141V80H148V79H154V81H159V83H162V86H158V85H154V83H149V82H144V84H137V86H130V88H122V90H115V91H110Z"/>
+  <path fill="#ece5d8" d="M109 86H117V85H123V84H129V82H136V81H144V80H149V79H154V80H159V82H162V84H159V83H154V82H146V84H138V85H132V87H125V88H120V90H115V89H109Z"/>
+  <path fill="#eee8db" d="M54 92H62V90H69V92H74V94H79V97H85V99H91V101H98V102H104V104H113V104H121V101H128V98H134V96H140V93H147V90H153V88H161V87H168V90H174V93H177V96H172V98H165V100H158V104H152V108H145V111H138V114H132V117H126V119H118V119H110V117H104V115H97V114H92V110H86V107H80V104H74V101H67V98H61V97H55V96H49V94H54Z"/>
+  <path fill="#aebdb2" d="M57 93H64V94H70V97H76V100H82V102H88V104H95V107H103V108H109V110H117V109H124V106H130V104H136V101H143V97H148V94H154V90H160V90H165V92H169V94H163V97H157V101H151V104H145V108H139V111H132V114H125V116H119V117H111V115H104V113H98V112H92V109H86V106H80V103H74V100H68V98H63V96H57Z"/>
+  <path fill="#41463b" d="M67 91H76V93H83V95H91V97H98V99H106V100H119V98H129V96H136V93H143V91H152V89H159V90H155V92H149V95H143V98H137V101H130V104H123V107H115V108H107V106H100V104H93V102H86V99H80V96H74V94H67Z"/>
+  <path fill="#d9d7c7" d="M89 93H92V94H100V96H110V96H119V95H127V94H135V92H140V94H137V96H130V97H123V99H115V100H107V99H100V98H94V96H89Z"/>
+  <path fill="#d7dbce" d="M94 102H99V103H105V104H110V105H117V104H121V105H119V106H111V107H104V105H99V104H94Z"/>
+  <path fill="#747f72" d="M103 109H111V111H119V110H126V108H129V109H126V111H121V112H113V111H106V110H103Z"/>
+  <!-- Chest and shoulders shaded in individual stepped fabric folds. -->
+  <path fill="url(#steelSide)" d="M46 100H53V101H62V104H68V107H73V110H70V111H65V109H60V107H55V108H51V110H47V114H44V119H39V125H33V130H30V124H34V117H39V111H42V106H46Z"/>
+  <path fill="#d9ddd0" d="M55 106H60V107H65V109H68V111H65V113H60V114H56V118H52V122H48V127H44V131H39V135H35V130H38V125H42V121H46V116H50V111H53V108H55Z"/>
+  <path fill="#59675d" d="M46 114H50V113H48V117H46V121H43V126H40V130H37V128H39V123H42V119H44V116H46Z"/>
+  <path fill="#84938b" d="M64 119H69V121H74V124H76V128H73V132H70V135H52V132H55V128H58V124H61V121H64Z"/>
+  <path fill="url(#steel)" d="M164 96H171V98H174V101H176V106H177V111H179V117H181V123H182V135H172V123H170V116H169V109H166V106H162V108H160V112H157V117H154V120H151V125H148V131H145V135H135V129H138V123H142V118H146V113H150V109H155V104H159V100H164Z"/>
+  <path fill="#75867a" d="M165 108H167V113H170V120H171V129H174V135H168V128H166V123H164V119H162V122H159V127H156V132H153V135H147V131H150V126H153V122H156V117H160V113H163V110H165Z"/>
+  <path fill="#26302a" d="M159 119H161V116H163V120H161V124H158V128H156V132H154V135H152V132H154V127H157V123H159Z"/>
+  <path fill="#a9b9b0" d="M176 106H178V113H180V122H181V130H183V135H181V129H179V121H177V113H176Z"/>
+  <path fill="#7b8274" d="M99 121H102V128H103V135H100V128H99ZM127 124H130V135H127Z"/>
+  <path fill="#3f5047" d="M88 123H93V129H91V135H87V131H88Z"/>
+  <path fill="#c9cdc0" d="M93 131H96V135H93ZM110 123H112V128H111V135H109V128H110Z"/>
+  <!-- Pixel speckles, small edge-shading accents. -->
+  <path fill="#eff0e6" d="M105 75H106V76H105ZM101 76H102V77H101ZM121 88H122V89H121ZM69 108H70V109H69ZM164 107H165V108H164Z"/>
+  <path fill="#748077" d="M103 20H104V21H103ZM116 31H117V32H116ZM122 40H123V41H122ZM76 65H78V66H76ZM132 70H133V72H132ZM145 83H147V84H145ZM153 101H155V102H153ZM154 130H155V131H154Z"/>
+</g>
+</svg>
+
+<div class="crt"></div>
+<div class="phosphor"></div>
+<div class="light-leak"></div>
+<div class="noise"></div>
+<div class="sweep"></div>
+<div class="vignette"></div>
+</main>
+</body>
+</html>

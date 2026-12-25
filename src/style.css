@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+html, body, #root { min-height: 100%; margin: 0; }
+body { background: #090706; }
+button, input { font: inherit; }
+::selection { color: #130b06; background: #ffad50; }
