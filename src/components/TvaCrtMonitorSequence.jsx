@@ -2145,9 +2145,9 @@ export default function App() {
     tl.to(s, { glitch: 0.7, duration: 0.08 }, 45.7);
     tl.to(s, { glitch: 1, duration: 0.08 }, 45.78);
 
-    // Power down the Tempad during the final 2.7 seconds, fading Doom away
-    // before the soundtrack's last beat.
-    tl.to(s, { doomOpacity: 0, power: 0, glitch: 0, duration: 2.7, ease: 'power2.in' }, TOTAL_DURATION - 2.7);
+    // Clear Doom first, hold the end card by itself, then power off the Tempad.
+    tl.to(s, { doomOpacity: 0, yggdrasilOpacity: 0, duration: 0.6, ease: 'power2.in' }, 43.8);
+    tl.to(s, { power: 0, glitch: 0, duration: 0.5, ease: 'power2.in' }, TOTAL_DURATION - 0.5);
 
     timelineRef.current = tl;
 
@@ -2178,7 +2178,7 @@ export default function App() {
       doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translate(${state.doomOffsetX * 32 + glitchJitter}px, ${state.glitch * Math.cos(elapsed * 113) * 3}px) skewX(${glitchTilt}deg)`;
       doomFrame.style.transformOrigin = '50% 56%';
       doomFrame.style.filter = `contrast(${1 + state.glitch * 1.2}) saturate(${1 + state.glitch * 2.5}) hue-rotate(${Math.sin(elapsed * 83) * state.glitch * 30}deg) drop-shadow(${state.glitch * 9}px 0 #ff163c) drop-shadow(${-state.glitch * 9}px 0 #00eaff)`;
-      const endCardIn = Math.max(0, Math.min(1, (elapsed - 44.1) / 0.45));
+      const endCardIn = Math.max(0, Math.min(1, (elapsed - 44.45) / 0.4));
       doomEndCard.style.opacity = String(endCardIn * state.power);
       doomEndCard.style.transform = `translate(${state.glitch * Math.sin(elapsed * 149) * 5}px, ${state.glitch * Math.cos(elapsed * 127) * 2}px) skewX(${state.glitch * Math.sin(elapsed * 73) * 3}deg)`;
       doomEndCard.style.filter = `contrast(${1 + state.glitch * 1.4}) hue-rotate(${Math.sin(elapsed * 97) * state.glitch * 24}deg)`;
