@@ -934,13 +934,13 @@ export default function App() {
         const g = ctx.createGain();
         osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(f, now);
-        osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 3.6);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 2.2);
         g.gain.setValueAtTime(0.28 / (idx + 1), now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
         osc.connect(g);
         g.connect(master);
         osc.start(now);
-        osc.stop(now + 3.9);
+        osc.stop(now + 2.4);
       });
     } catch (_) {}
   }, [ensureAudioEngine]);
@@ -2129,13 +2129,15 @@ export default function App() {
     tl.set(s, { doomOpacity: 0.18, glitch: 1 }, 39.78);
     tl.set(s, { doomOpacity: 1, doomScale: 1.28, doomOffsetX: -0.035, glitch: 0.76 }, 39.88);
     tl.to(s, { doomScale: 1.72, doomOffsetX: 0.015, glitch: 0.5, duration: 1.55, ease: 'power2.in' }, 40.0);
-    tl.to(s, { yggdrasilOpacity: 0.38, doomScale: 2.12, doomOffsetX: -0.025, glitch: 0.86, duration: 1.1, ease: 'power2.in' }, 41.55);
-    // Violent signal tearing, then a held close-up with a slow predatory pulse.
-    tl.set(s, { doomOpacity: 0.24, glitch: 1 }, 42.68);
-    tl.set(s, { doomOpacity: 1, doomScale: 2.26, doomOffsetX: 0.035, glitch: 0.58 }, 42.8);
-    tl.set(s, { doomOpacity: 0.12, glitch: 1 }, 43.12);
-    tl.set(s, { doomOpacity: 1, doomScale: 2.34, doomOffsetX: -0.02, glitch: 0.74 }, 43.22);
-    tl.to(s, { doomScale: 2.52, doomOffsetX: 0, glitch: 1, duration: 1.5, ease: 'power1.inOut' }, 43.3);
+    // Doom's final close-up fades completely before the closing gong.
+    tl.to(s, { yggdrasilOpacity: 0.38, doomScale: 2.12, doomOffsetX: -0.025, glitch: 0.86, duration: 0.35, ease: 'power2.in' }, 41.55);
+    tl.to(s, { doomOpacity: 0, yggdrasilOpacity: 0, duration: 0.45, ease: 'power2.in' }, 41.9);
+    // The figure is gone for the gong; the end card appears during its strike.
+    tl.set(s, { glitch: 1 }, 42.68);
+    tl.set(s, { glitch: 0.58 }, 42.8);
+    tl.set(s, { glitch: 1 }, 43.12);
+    tl.set(s, { glitch: 0.74 }, 43.22);
+    tl.to(s, { glitch: 1, duration: 0.25, ease: 'power1.inOut' }, 43.3);
     tl.to(s, { glitch: 0.72, duration: 0.08 }, 44.25);
     tl.to(s, { glitch: 1, duration: 0.08 }, 44.33);
     tl.to(s, { glitch: 0.68, duration: 0.08 }, 44.72);
@@ -2145,9 +2147,8 @@ export default function App() {
     tl.to(s, { glitch: 0.7, duration: 0.08 }, 45.7);
     tl.to(s, { glitch: 1, duration: 0.08 }, 45.78);
 
-    // Clear Doom first, hold the end card by itself, then power off the Tempad.
-    tl.to(s, { doomOpacity: 0, yggdrasilOpacity: 0, duration: 0.6, ease: 'power2.in' }, 43.8);
-    tl.to(s, { power: 0, glitch: 0, duration: 0.5, ease: 'power2.in' }, TOTAL_DURATION - 0.5);
+    // Hold the quote for two seconds, then power off the Tempad.
+    tl.to(s, { power: 0, glitch: 0, duration: 0.5, ease: 'power2.in' }, 44.8);
 
     timelineRef.current = tl;
 
@@ -2178,7 +2179,7 @@ export default function App() {
       doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translate(${state.doomOffsetX * 32 + glitchJitter}px, ${state.glitch * Math.cos(elapsed * 113) * 3}px) skewX(${glitchTilt}deg)`;
       doomFrame.style.transformOrigin = '50% 56%';
       doomFrame.style.filter = `contrast(${1 + state.glitch * 1.2}) saturate(${1 + state.glitch * 2.5}) hue-rotate(${Math.sin(elapsed * 83) * state.glitch * 30}deg) drop-shadow(${state.glitch * 9}px 0 #ff163c) drop-shadow(${-state.glitch * 9}px 0 #00eaff)`;
-      const endCardIn = Math.max(0, Math.min(1, (elapsed - 44.45) / 0.4));
+      const endCardIn = Math.max(0, Math.min(1, (elapsed - 42.55) / 0.25));
       doomEndCard.style.opacity = String(endCardIn * state.power);
       doomEndCard.style.transform = `translate(${state.glitch * Math.sin(elapsed * 149) * 5}px, ${state.glitch * Math.cos(elapsed * 127) * 2}px) skewX(${state.glitch * Math.sin(elapsed * 73) * 3}deg)`;
       doomEndCard.style.filter = `contrast(${1 + state.glitch * 1.4}) hue-rotate(${Math.sin(elapsed * 97) * state.glitch * 24}deg)`;
