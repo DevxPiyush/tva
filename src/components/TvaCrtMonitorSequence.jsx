@@ -1003,10 +1003,10 @@ export default function App() {
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Use the user's standalone Doom multiverse artwork for the final sequence.
+    // Use the user's comic-ink Doom artwork for the final sequence.
     const doomFrame = document.createElement('iframe');
-    doomFrame.src = `${import.meta.env.BASE_URL}Doom_Multiverse_CRT.html`;
-    doomFrame.title = 'Doom Multiverse Collapse';
+    doomFrame.src = `${import.meta.env.BASE_URL}Doom_Comic_Ink.html`;
+    doomFrame.title = 'Doom Comic Ink';
     doomFrame.setAttribute('aria-hidden', 'true');
     Object.assign(doomFrame.style, {
       position: 'absolute',
@@ -1280,6 +1280,7 @@ export default function App() {
       yggdrasilOpacity: 0,
       yggdrasilGrowth: 0,
       yggdrasilColorShift: 0,
+      yggdrasilZoom: 1,
       doomOpacity: 0,
       doomScale: 1.0,
       doomOffsetX: 0,
@@ -1688,6 +1689,9 @@ export default function App() {
       if (st.yggdrasilOpacity <= 0.01) return;
       ctx.save();
       ctx.globalAlpha = st.yggdrasilOpacity;
+      ctx.translate(W / 2, H * 0.55);
+      ctx.scale(st.yggdrasilZoom, st.yggdrasilZoom);
+      ctx.translate(-W / 2, -H * 0.55);
 
       // Clip cleanly inside CRT stage
       ctx.beginPath();
@@ -2082,7 +2086,8 @@ export default function App() {
       33.8
     );
 
-    // 00:36.8 - 00:39.0: The tree signal tears before Doom appears.
+    // 00:36.8 - 00:39.0: Push into the tree as its signal starts to tear.
+    tl.to(s, { yggdrasilGrowth: 1.16, yggdrasilZoom: 1.42, glitch: 0.32, duration: 1.5, ease: 'power2.in' }, 36.8);
     tl.to(s, { glitch: 0.72 }, 36.8);
     tl.to(s, { glitch: 0.14 }, 37.02);
     tl.to(s, { glitch: 0.92 }, 37.18);
@@ -2092,25 +2097,26 @@ export default function App() {
     tl.to(s, { glitch: 0.9 }, 38.72);
     tl.to(s, { glitch: 0.25 }, 38.92);
 
-    // 00:39.0 - 00:42.5: Doom manifests over the still-visible Yggdrasil tree.
+    // 00:39.0 - 00:46.5: Doom manifests through the tree and owns the final frame.
     tl.set(s, { hudSlideY: -1, hudOpacity: 0, glitch: 0.72 }, 39.0);
-    // Cut 1: Mid-shot flash over Yggdrasil
-    tl.set(s, { doomOpacity: 1, doomScale: 1.0, doomOffsetX: 0 }, 39.05);
-    // Cut 2: Left-offset glitch close-up
-    tl.set(s, { doomScale: 1.38, doomOffsetX: -0.12, glitch: 0.85 }, 39.8);
-    // Cut 3: Progressive menacing face zoom
-    tl.to(s, { doomScale: 1.85, doomOffsetX: 0.02, glitch: 0.55, duration: 1.8, ease: 'power2.in' }, 40.35);
-    // Final haunted flicker and brutal close-in before the transmission cuts out.
-    tl.set(s, { doomOpacity: 0.35, glitch: 1 }, 41.55);
-    tl.set(s, { doomOpacity: 1, doomScale: 2.05, doomOffsetX: -0.04, glitch: 0.42 }, 41.64);
-    tl.set(s, { doomOpacity: 0.18, glitch: 1 }, 41.76);
-    tl.set(s, { doomOpacity: 1, doomScale: 2.2, doomOffsetX: 0.04, glitch: 0.76 }, 41.84);
-    tl.to(s, { doomScale: 2.42, doomOffsetX: 0, glitch: 1, duration: 0.34, ease: 'power2.in' }, 41.86);
-    // Cut 4: 1-frame comic-city skyline flash
-    tl.set(s, { doomCityFlash: 1, glitch: 0.95 }, 42.2);
-    tl.set(s, { doomCityFlash: 0, doomOpacity: 0, yggdrasilOpacity: 0, blackout: 1, glitch: 0 }, 42.5);
-    // Hold blackout until 46.5s
-    tl.to(s, { blackout: 1, duration: 4.0 }, 42.5);
+    // Let the tree remain visible behind the first corrupting apparition.
+    tl.set(s, { doomOpacity: 0.38, doomScale: 1.0, doomOffsetX: 0 }, 39.05);
+    tl.to(s, { doomOpacity: 1, doomScale: 1.12, glitch: 0.92, duration: 0.48, ease: 'power2.in' }, 39.28);
+    // A few broken frames reveal the full hooded face before the hard push-in.
+    tl.set(s, { doomOpacity: 0.18, glitch: 1 }, 39.78);
+    tl.set(s, { doomOpacity: 1, doomScale: 1.28, doomOffsetX: -0.035, glitch: 0.76 }, 39.88);
+    tl.to(s, { doomScale: 1.72, doomOffsetX: 0.015, glitch: 0.5, duration: 1.55, ease: 'power2.in' }, 40.0);
+    tl.to(s, { yggdrasilOpacity: 0.38, doomScale: 2.12, doomOffsetX: -0.025, glitch: 0.86, duration: 1.1, ease: 'power2.in' }, 41.55);
+    // Violent signal tearing, then a held close-up with a slow predatory pulse.
+    tl.set(s, { doomOpacity: 0.24, glitch: 1 }, 42.68);
+    tl.set(s, { doomOpacity: 1, doomScale: 2.26, doomOffsetX: 0.035, glitch: 0.58 }, 42.8);
+    tl.set(s, { doomOpacity: 0.12, glitch: 1 }, 43.12);
+    tl.set(s, { doomOpacity: 1, doomScale: 2.34, doomOffsetX: -0.02, glitch: 0.74 }, 43.22);
+    tl.to(s, { doomScale: 2.52, doomOffsetX: 0, glitch: 0.48, duration: 1.5, ease: 'power1.inOut' }, 43.3);
+    tl.to(s, { glitch: 0.62, duration: 0.22 }, 44.25);
+    tl.to(s, { glitch: 0.38, duration: 0.28 }, 44.72);
+    tl.to(s, { glitch: 0.7, duration: 0.18 }, 45.45);
+    tl.to(s, { glitch: 0.42, duration: 0.35 }, 45.7);
 
     timelineRef.current = tl;
 
@@ -2136,6 +2142,8 @@ export default function App() {
       }
       const elapsed = tl.time();
       doomFrame.style.opacity = String(state.doomOpacity);
+      doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translateX(${state.doomOffsetX * 32}px)`;
+      doomFrame.style.transformOrigin = '50% 56%';
 
       // 1. Update 3D Scene
       camera3D.position.z = state.cameraZ;
