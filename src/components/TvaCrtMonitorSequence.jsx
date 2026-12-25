@@ -2112,11 +2112,19 @@ export default function App() {
     tl.set(s, { doomOpacity: 1, doomScale: 2.26, doomOffsetX: 0.035, glitch: 0.58 }, 42.8);
     tl.set(s, { doomOpacity: 0.12, glitch: 1 }, 43.12);
     tl.set(s, { doomOpacity: 1, doomScale: 2.34, doomOffsetX: -0.02, glitch: 0.74 }, 43.22);
-    tl.to(s, { doomScale: 2.52, doomOffsetX: 0, glitch: 0.48, duration: 1.5, ease: 'power1.inOut' }, 43.3);
-    tl.to(s, { glitch: 0.62, duration: 0.22 }, 44.25);
-    tl.to(s, { glitch: 0.38, duration: 0.28 }, 44.72);
-    tl.to(s, { glitch: 0.7, duration: 0.18 }, 45.45);
-    tl.to(s, { glitch: 0.42, duration: 0.35 }, 45.7);
+    tl.to(s, { doomScale: 2.52, doomOffsetX: 0, glitch: 1, duration: 1.5, ease: 'power1.inOut' }, 43.3);
+    tl.to(s, { glitch: 0.72, duration: 0.08 }, 44.25);
+    tl.to(s, { glitch: 1, duration: 0.08 }, 44.33);
+    tl.to(s, { glitch: 0.68, duration: 0.08 }, 44.72);
+    tl.to(s, { glitch: 1, duration: 0.1 }, 44.8);
+    tl.to(s, { glitch: 0.74, duration: 0.08 }, 45.45);
+    tl.to(s, { glitch: 1, duration: 0.08 }, 45.53);
+    tl.to(s, { glitch: 0.7, duration: 0.08 }, 45.7);
+    tl.to(s, { glitch: 1, duration: 0.08 }, 45.78);
+
+    // Power down the Tempad during the final 2.7 seconds, fading Doom away
+    // before the soundtrack's last beat.
+    tl.to(s, { doomOpacity: 0, power: 0, glitch: 0, duration: 2.7, ease: 'power2.in' }, TOTAL_DURATION - 2.7);
 
     timelineRef.current = tl;
 
@@ -2142,8 +2150,11 @@ export default function App() {
       }
       const elapsed = tl.time();
       doomFrame.style.opacity = String(state.doomOpacity);
-      doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translateX(${state.doomOffsetX * 32}px)`;
+      const glitchJitter = state.glitch * Math.sin(elapsed * 137) * 12;
+      const glitchTilt = state.glitch * Math.sin(elapsed * 91) * 1.2;
+      doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translate(${state.doomOffsetX * 32 + glitchJitter}px, ${state.glitch * Math.cos(elapsed * 113) * 3}px) skewX(${glitchTilt}deg)`;
       doomFrame.style.transformOrigin = '50% 56%';
+      doomFrame.style.filter = `contrast(${1 + state.glitch * 1.2}) saturate(${1 + state.glitch * 2.5}) hue-rotate(${Math.sin(elapsed * 83) * state.glitch * 30}deg) drop-shadow(${state.glitch * 9}px 0 #ff163c) drop-shadow(${-state.glitch * 9}px 0 #00eaff)`;
 
       // 1. Update 3D Scene
       camera3D.position.z = state.cameraZ;
