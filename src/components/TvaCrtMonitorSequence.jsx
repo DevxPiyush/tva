@@ -1020,6 +1020,29 @@ export default function App() {
     });
     container.appendChild(doomFrame);
 
+    const doomEndCard = document.createElement('div');
+    doomEndCard.textContent = 'GOD EMPEROR DOOM WILL RETURN IN SECRET WARS';
+    doomEndCard.setAttribute('aria-label', 'God Emperor Doom will return in Secret Wars');
+    Object.assign(doomEndCard.style, {
+      position: 'absolute',
+      left: '5%',
+      right: '5%',
+      bottom: '9%',
+      zIndex: '3',
+      color: '#fff3df',
+      fontFamily: 'monospace',
+      fontSize: 'clamp(12px, 2.15vw, 30px)',
+      fontWeight: '900',
+      letterSpacing: '0.09em',
+      lineHeight: '1.25',
+      textAlign: 'center',
+      opacity: '0',
+      pointerEvents: 'none',
+      textShadow: '3px 0 #ff163c, -3px 0 #00eaff, 0 0 16px #ff7b24',
+      willChange: 'opacity, transform, filter',
+    });
+    container.appendChild(doomEndCard);
+
     // Render target for the 3D scene
     const rtWidth = Math.max(640, container.clientWidth);
     const rtHeight = Math.max(480, container.clientHeight);
@@ -2155,6 +2178,10 @@ export default function App() {
       doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translate(${state.doomOffsetX * 32 + glitchJitter}px, ${state.glitch * Math.cos(elapsed * 113) * 3}px) skewX(${glitchTilt}deg)`;
       doomFrame.style.transformOrigin = '50% 56%';
       doomFrame.style.filter = `contrast(${1 + state.glitch * 1.2}) saturate(${1 + state.glitch * 2.5}) hue-rotate(${Math.sin(elapsed * 83) * state.glitch * 30}deg) drop-shadow(${state.glitch * 9}px 0 #ff163c) drop-shadow(${-state.glitch * 9}px 0 #00eaff)`;
+      const endCardIn = Math.max(0, Math.min(1, (elapsed - 44.1) / 0.45));
+      doomEndCard.style.opacity = String(endCardIn * state.power);
+      doomEndCard.style.transform = `translate(${state.glitch * Math.sin(elapsed * 149) * 5}px, ${state.glitch * Math.cos(elapsed * 127) * 2}px) skewX(${state.glitch * Math.sin(elapsed * 73) * 3}deg)`;
+      doomEndCard.style.filter = `contrast(${1 + state.glitch * 1.4}) hue-rotate(${Math.sin(elapsed * 97) * state.glitch * 24}deg)`;
 
       // 1. Update 3D Scene
       camera3D.position.z = state.cameraZ;
