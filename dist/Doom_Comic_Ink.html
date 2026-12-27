@@ -171,7 +171,15 @@
 .doom .r160{background:linear-gradient(to right,#747c7b 0.00000% 3.63636%,#222523 3.63636% 6.36364%,#747c7b 6.36364% 17.27273%,#222523 17.27273% 30.45455%,#747c7b 30.45455% 31.81818%,#222523 31.81818% 34.54545%,#747c7b 34.54545% 36.36364%,#222523 36.36364% 40.00000%,#747c7b 40.00000% 42.72727%,#222523 42.72727% 52.27273%,#747c7b 52.27273% 54.54545%,#222523 54.54545% 58.18182%,#747c7b 58.18182% 65.00000%,#222523 65.00000% 67.72727%,#747c7b 67.72727% 70.90909%,#222523 70.90909% 72.72727%,#747c7b 72.72727% 76.81818%,#222523 76.81818% 77.72727%,#747c7b 77.72727% 89.54545%,#222523 89.54545% 92.27273%,#7eb9bc 92.27273% 93.18182%,#747c7b 93.18182% 95.90909%,#222523 95.90909% 97.72727%,#7eb9bc 97.72727% 98.18182%,#747c7b 98.18182% 99.54545%,transparent 99.54545% 100.00000%)}
 body { margin:0; height:100dvh; display:grid; place-items:center; overflow:hidden;
   background:radial-gradient(ellipse, #64001166, transparent 68%); }
-.doom { width:min(92vw, 119dvh); filter:contrast(1.35) drop-shadow(-.65vmin 0 #ed0026) drop-shadow(.85vmin 0 #00bcc688) drop-shadow(0 0 12px #95001899); }
+.doom { width:min(92vw, 119dvh); filter:contrast(1.18) drop-shadow(-.65vmin 0 #ed0026) drop-shadow(.85vmin 0 #00bcc688) drop-shadow(0 0 12px #95001899); }
+/* Narrow slits under the brow in the 220 × 161 portrait. */
+.doom::before, .doom::after {
+  content:""; position:absolute; z-index:1; top:32.2%; width:5.7%; height:1.6%;
+  opacity:min(1, calc(var(--tear, 1) * 2)); background:linear-gradient(90deg,#b90014,#fff4da 55%,#ff1020);
+  box-shadow:0 0 .7vmin #ff1010, 0 0 2vmin .55vmin #e60009;
+  left:34%; transform:rotate(14deg) skewX(35deg);
+}
+.doom::after { left:46.6%; transform:rotate(-14deg) skewX(-35deg); }
 @media (prefers-reduced-motion:no-preference) {
   .doom i { animation:tear 1.37s steps(1) infinite; }
   @keyframes tear {
