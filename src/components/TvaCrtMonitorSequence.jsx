@@ -858,6 +858,7 @@ export default function App() {
     doomFrame.title = 'Doctor Doom';
     doomFrame.setAttribute('aria-hidden', 'true');
     Object.assign(doomFrame.style, {
+      transformOrigin: 'center bottom',
       position: 'absolute',
       inset: '0',
       width: '100%',
@@ -1937,7 +1938,7 @@ export default function App() {
     tl.set(s, { doomOpacity: 0.24, doomScale: 0.82 }, 39.05);
     tl.to(s, { doomOpacity: 1, duration: 2.45, ease: 'sine.inOut' }, 39.05);
     tl.to(s, {
-      doomScale: 1.04, yggdrasilZoom: 1.8,
+      doomScale: 1.1, yggdrasilZoom: 1.8,
       duration: 2.85, ease: 'power1.in'
     }, 39.05);
     tl.to(s, { glitch: 1, duration: 2.85, ease: 'power2.in' }, 39.05);
@@ -1987,7 +1988,7 @@ export default function App() {
       doomFrame.style.display = state.doomOpacity > 0 ? 'block' : 'none';
       doomFrame.style.transform = `scale(${state.doomScale})`;
       if (state.doomOpacity > 0) {
-        doomFrame.contentDocument?.documentElement.style.setProperty('--tear', state.glitch.toFixed(2));
+        doomFrame.contentDocument?.documentElement.style.setProperty('--tear', (0.35 + 0.65 * state.glitch).toFixed(2));
       }
       const endCardIn = Math.max(0, Math.min(1, (elapsed - 42.55) / 0.25));
       doomEndCard.style.opacity = String(endCardIn * state.power);

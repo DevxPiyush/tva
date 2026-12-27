@@ -169,17 +169,25 @@
 .doom .r158{background:linear-gradient(to right,transparent 0.00000% 0.45455%,#747c7b 0.45455% 4.09091%,#222523 4.09091% 7.27273%,#747c7b 7.27273% 18.63636%,#222523 18.63636% 30.90909%,#747c7b 30.90909% 32.72727%,#222523 32.72727% 35.90909%,#747c7b 35.90909% 36.81818%,#222523 36.81818% 40.00000%,#747c7b 40.00000% 42.27273%,#222523 42.27273% 52.27273%,#747c7b 52.27273% 55.00000%,#222523 55.00000% 58.18182%,#747c7b 58.18182% 65.00000%,#222523 65.00000% 67.72727%,#747c7b 67.72727% 70.45455%,#222523 70.45455% 72.27273%,#747c7b 72.27273% 76.81818%,#222523 76.81818% 77.27273%,#747c7b 77.27273% 89.09091%,#222523 89.09091% 92.27273%,#7eb9bc 92.27273% 93.18182%,#747c7b 93.18182% 95.00000%,#222523 95.00000% 97.72727%,#747c7b 97.72727% 99.54545%,transparent 99.54545% 100.00000%)}
 .doom .r159{background:linear-gradient(to right,transparent 0.00000% 0.45455%,#747c7b 0.45455% 4.09091%,#222523 4.09091% 6.81818%,#747c7b 6.81818% 18.18182%,#222523 18.18182% 26.36364%,#747c7b 26.36364% 27.27273%,#222523 27.27273% 30.90909%,#747c7b 30.90909% 32.27273%,#222523 32.27273% 34.54545%,#747c7b 34.54545% 36.36364%,#222523 36.36364% 40.00000%,#747c7b 40.00000% 42.72727%,#222523 42.72727% 52.27273%,#747c7b 52.27273% 54.54545%,#222523 54.54545% 58.18182%,#747c7b 58.18182% 65.00000%,#222523 65.00000% 67.72727%,#747c7b 67.72727% 70.90909%,#222523 70.90909% 72.27273%,#747c7b 72.27273% 76.81818%,#222523 76.81818% 77.72727%,#747c7b 77.72727% 89.54545%,#222523 89.54545% 92.27273%,#7eb9bc 92.27273% 93.18182%,#747c7b 93.18182% 95.45455%,#222523 95.45455% 97.72727%,#7eb9bc 97.72727% 98.18182%,#747c7b 98.18182% 99.54545%,transparent 99.54545% 100.00000%)}
 .doom .r160{background:linear-gradient(to right,#747c7b 0.00000% 3.63636%,#222523 3.63636% 6.36364%,#747c7b 6.36364% 17.27273%,#222523 17.27273% 30.45455%,#747c7b 30.45455% 31.81818%,#222523 31.81818% 34.54545%,#747c7b 34.54545% 36.36364%,#222523 36.36364% 40.00000%,#747c7b 40.00000% 42.72727%,#222523 42.72727% 52.27273%,#747c7b 52.27273% 54.54545%,#222523 54.54545% 58.18182%,#747c7b 58.18182% 65.00000%,#222523 65.00000% 67.72727%,#747c7b 67.72727% 70.90909%,#222523 70.90909% 72.72727%,#747c7b 72.72727% 76.81818%,#222523 76.81818% 77.72727%,#747c7b 77.72727% 89.54545%,#222523 89.54545% 92.27273%,#7eb9bc 92.27273% 93.18182%,#747c7b 93.18182% 95.90909%,#222523 95.90909% 97.72727%,#7eb9bc 97.72727% 98.18182%,#747c7b 98.18182% 99.54545%,transparent 99.54545% 100.00000%)}
-body { margin:0; height:100dvh; display:grid; place-items:center; overflow:hidden;
+body { margin:0; height:100dvh; display:grid; place-items:end center; grid-template-rows:100%; overflow:hidden;
   background:radial-gradient(ellipse, #64001166, transparent 68%); }
-.doom { width:min(92vw, 119dvh); filter:contrast(1.35) drop-shadow(-.65vmin 0 #ed0026) drop-shadow(.85vmin 0 #00bcc688) drop-shadow(0 0 12px #95001899); }
+.doom { position:relative; top:2px; width:min(92vw, 119dvh); filter:contrast(1.35) drop-shadow(-.65vmin 0 #ed0026) drop-shadow(.85vmin 0 #00bcc688) drop-shadow(0 0 12px #95001899); }
 @media (prefers-reduced-motion:no-preference) {
-  .doom i { animation:tear 1.37s steps(1) infinite; }
+  .doom i { animation:tear .84s steps(1) infinite; }
   @keyframes tear {
-    0%, 13%, 56%, 83% { transform:none; filter:none; }
-    5% { transform:translateX(calc(5% * var(--tear, 1))); filter:brightness(calc(1 + .6 * var(--tear, 1))); }
-    9% { transform:translateX(calc(-3% * var(--tear, 1))); }
-    52% { transform:translateX(calc(-8% * var(--tear, 1))); filter:invert(var(--tear, 1)); }
-    74% { transform:translateX(calc(2% * var(--tear, 1))); filter:brightness(calc(1 - .62 * var(--tear, 1))); }
+    0%, 17%, 58%, 88% { transform:none; filter:none; }
+    6%, 49% {
+      transform:translateX(calc(6% * var(--tear, 1)));
+      filter:sepia(1) saturate(9) hue-rotate(132deg) drop-shadow(-1.2vw 0 #ff007e);
+    }
+    12%, 54% {
+      transform:translateX(calc(-9% * var(--tear, 1)));
+      filter:sepia(1) saturate(10) hue-rotate(258deg) drop-shadow(1vw 0 #00ffeb);
+    }
+    76% {
+      transform:translateX(calc(3% * var(--tear, 1)));
+      filter:sepia(1) saturate(7) drop-shadow(-.7vw 0 #673aff);
+    }
   }
 }
 </style>
@@ -352,7 +360,7 @@ let remaining = 0, delay
 for (const row of document.querySelectorAll('.doom i')) {
   if (!remaining) {
     remaining = 1 + Math.floor(Math.random() * 6)
-    delay = -Math.random() * 1.37 + 's'
+    delay = -Math.random() * .84 + 's'
   }
   row.style.animationDelay = delay
   remaining--
