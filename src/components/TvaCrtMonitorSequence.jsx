@@ -1998,7 +1998,7 @@ export default function App() {
         tl.pause();
         tl.time(TREE_HOLD);
         phaseRemaining.current = 5000;
-        setTreePhase('explore');
+        setTreePhase('ready');
       }
       const elapsed = tl.time();
       depth += (treeDepth.current - depth) * (1 - Math.exp(-dt * 7));
@@ -2242,7 +2242,7 @@ export default function App() {
 
   // The soundtrack stays parked while the viewer explores the branches.
   useEffect(() => {
-    if (!treePhase || !isPlaying) return;
+    if (!treePhase || treePhase === 'ready' || !isPlaying) return;
     const started = performance.now();
     let finished = false;
     const timer = setTimeout(() => {
@@ -2263,9 +2263,12 @@ export default function App() {
     };
   }, [treePhase, isPlaying, togglePlay]);
 
+  const canExplore = isPlaying && (treePhase === 'ready' || treePhase === 'explore');
   useEffect(() => {
-    if (treePhase !== 'explore' || !isPlaying) return;
+    if (!canExplore) return;
     const move = (pixels) => {
+      if (!pixels) return;
+      setTreePhase('explore');
       treeDepth.current = Math.max(-0.26, Math.min(1.6, treeDepth.current + pixels / 620));
     };
     const wheel = (event) => {
@@ -2297,7 +2300,7 @@ export default function App() {
       window.removeEventListener('touchmove', touchMove);
       window.removeEventListener('keydown', keyDown);
     };
-  }, [treePhase, isPlaying]);
+  }, [canExplore]);
 
   const handleRestart = () => {
     const tl = timelineRef.current;
@@ -2383,9 +2386,14 @@ export default function App() {
         {/* Inner Recessed Monitor Rim */}
         <div className="relative w-full h-full rounded-[1.4rem] overflow-hidden bg-black border-[7px] border-[#0a0705] shadow-[inset_0_0_38px_rgba(0,0,0,0.98),inset_0_8px_12px_rgba(255,220,170,0.06),inset_0_-14px_20px_rgba(0,0,0,0.9)]">
           <div ref={mountRef} className="w-full h-full" />
-          {treePhase === 'explore' && (
+          {treePhase === 'ready' && (
             <div className="absolute bottom-[7%] left-1/2 -translate-x-1/2 z-20 whitespace-nowrap bg-black/80 px-3 py-1 text-xs tracking-widest text-amber-300">
               ↕ SCROLL TO EXPLORE
+            </div>
+          )}
+          {treePhase === 'explore' && (
+            <div className="absolute bottom-[6%] left-1/4 w-1/2 z-20 h-1 bg-black/70">
+              <div className="web-countdown" style={{ animationPlayState: isPlaying ? 'running' : 'paused' }} />
             </div>
           )}
           {treePhase === 'warning' && (
@@ -2410,7 +2418,22 @@ export default function App() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 mt-3">
+      <div className="flex flex-wrap justify-center items-center gap-3 mt-3">
+        {!treePhase && currentTime < TREE_HOLD && (
+          <button
+            onClick={() => {
+              customAudioRef.current?.pause();
+              timelineRef.current?.pause();
+              seekTo(TREE_HOLD);
+              phaseRemaining.current = 5000;
+              setTreePhase('ready');
+              setIsPlaying(true);
+            }}
+            className="rounded-lg border border-amber-500/70 bg-amber-950 px-3 py-2 text-sm font-bold text-amber-300 cursor-pointer"
+          >
+            EXPLORE WEB
+          </button>
+        )}
         <button
           onClick={treePhase ? () => setIsPlaying(value => !value) : togglePlay}
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition cursor-pointer"

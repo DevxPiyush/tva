@@ -32,3 +32,13 @@ button, input { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .invasion strong { animation: none; }
 }
+
+.web-countdown {
+  height: 100%;
+  background: #ffc048;
+  transform-origin: left;
+  animation: web-countdown 5s linear forwards;
+}
+@keyframes web-countdown {
+  to { transform: scaleX(0); background: #ed0016; }
+}
