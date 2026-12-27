@@ -395,157 +395,6 @@ function createEarthTexture() {
 }
 
 // ============================================================================
-// BAYER 4x4 PIXEL-ART DOCTOR DOOM SPRITE BUFFER (128x108)
-// ============================================================================
-function createDoctorDoomSprite() {
-  const PW = 128;
-  const PH = 108;
-  const off = document.createElement('canvas');
-  off.width = PW;
-  off.height = PH;
-  const ctx = off.getContext('2d');
-  ctx.clearRect(0, 0, PW, PH);
-
-  // Build grayscale lighting buffer first
-  const lum = new Float32Array(PW * PH).fill(-1); // -1 = transparent
-
-  const setPx = (x, y, val) => {
-    const ix = Math.round(x);
-    const iy = Math.round(y);
-    if (ix < 0 || ix >= PW || iy < 0 || iy >= PH) return;
-    lum[iy * PW + ix] = Math.max(0, Math.min(1, val));
-  };
-
-  // 1) Broad cloaked shoulders & heavy draped mantle folds
-  for (let y = 62; y < PH; y++) {
-    const t = (y - 62) / (PH - 62);
-    const halfW = 26 + t * 38;
-    const cx = 64;
-    for (let x = Math.floor(cx - halfW); x <= Math.ceil(cx + halfW); x++) {
-      if (x < 0 || x >= PW) continue;
-      const nx = (x - cx) / halfW; // -1..1
-      // Draped diagonal cloak folds
-      const fold1 = Math.sin((x * 0.22 + y * 0.16) * 1.15) * 0.24;
-      const fold2 = Math.cos((x * 0.12 - y * 0.28) * 1.3) * 0.18;
-      // Strong key light from top-right / rim light on left
-      const key = Math.max(0, nx * 0.55 + 0.35);
-      const rim = nx < -0.78 ? 0.55 : 0;
-      const neckShadow = y < 74 && Math.abs(nx) < 0.35 ? -0.35 : 0;
-      const val = Math.max(0.06, Math.min(0.98, 0.42 + key * 0.35 + fold1 + fold2 + rim + neckShadow));
-      setPx(x, y, val);
-    }
-  }
-
-  // 2) Heavy cowl collar across chest
-  for (let y = 60; y < 80; y++) {
-    const curve = Math.pow((y - 60) / 20, 1.4) * 10;
-    for (let x = 32; x <= 96; x++) {
-      const dist = Math.abs(y - (67 + Math.cos((x - 64) * 0.06) * 6));
-      if (dist < 4.5) {
-        const highlight = dist < 2.1 ? 0.92 : 0.38;
-        setPx(x, y + curve * 0.15, highlight);
-      }
-    }
-  }
-
-  // 3) Iconic pointed Doctor Doom hood silhouette
-  for (let y = 8; y <= 68; y++) {
-    const t = (y - 8) / 60;
-    // Pointed apex at y=8, widening gracefully to shoulders
-    const halfW = t < 0.18 ? 4 + t * 88 : 19 + Math.sin(t * Math.PI * 0.85) * 14 + t * 5;
-    const cx = 64 - Math.sin(t * 2.1) * 1.8;
-    for (let x = Math.floor(cx - halfW); x <= Math.ceil(cx + halfW); x++) {
-      if (x < 0 || x >= PW) continue;
-      const nx = (x - cx) / Math.max(1, halfW);
-      // Deep interior hood cavity
-      const inCavity = y > 22 && y < 63 && Math.abs(nx) < 0.62 && (y > 26 || Math.abs(nx) < 0.42);
-      if (inCavity) {
-        setPx(x, y, 0.04);
-      } else {
-        // Bright sculptural rim-light on right side & pointed hood ridge
-        const rightRim = nx > 0.35 ? 0.72 + nx * 0.28 : 0.18 + Math.max(0, (nx + 1) * 0.22);
-        const leftRim = nx < -0.78 ? 0.84 : 0;
-        const crest = y < 18 ? 0.85 : 0;
-        const val = Math.max(0.08, Math.min(1.0, Math.max(rightRim, leftRim, crest)));
-        setPx(x, y, val);
-      }
-    }
-  }
-
-  // 4) Metallic Steel Mask inside the dark hood cavity
-  for (let y = 27; y <= 58; y++) {
-    const t = (y - 27) / 31;
-    const jawTaper = t > 0.55 ? 1 - (t - 0.55) * 0.75 : 1;
-    const halfW = 11.5 * jawTaper;
-    const cx = 64;
-    for (let x = Math.floor(cx - halfW); x <= Math.ceil(cx + halfW); x++) {
-      const nx = (x - cx) / Math.max(1, halfW);
-      // Brow shadow + angular cheekbones + steel highlight on right
-      let val = 0.12;
-      if (nx > 0.15 && y > 32 && y < 54) val = 0.55 + nx * 0.38;
-      if (nx < -0.55 && y > 36 && y < 50) val = 0.32;
-      // Nose bridge metallic glint
-      if (Math.abs(x - 64) <= 1.2 && y >= 34 && y <= 46) val = 0.86;
-      setPx(x, y, val);
-    }
-  }
-
-  // 5) Piercing glowing eye slits & angular brow plates
-  for (let dx = -7; dx <= -3; dx++) {
-    setPx(64 + dx, 37, 0.98);
-    setPx(64 + dx, 38, 0.75);
-  }
-  for (let dx = 3; dx <= 7; dx++) {
-    setPx(64 + dx, 37, 1.0);
-    setPx(64 + dx, 38, 0.82);
-  }
-
-  // 6) Classic Doom steel mask dotted/slotted mouth grille
-  for (let y = 49; y <= 55; y += 2) {
-    for (let x = 59; x <= 69; x += 2) {
-      setPx(x, y, 0.92);
-      setPx(x + 1, y, 0.05);
-    }
-  }
-
-  // Apply 4x4 Bayer ordered dithering to produce crisp retro 1-bit/2-bit CRT pixel art
-  const bayer4 = [
-    [0, 8, 2, 10],
-    [12, 4, 14, 6],
-    [3, 11, 1, 9],
-    [15, 7, 13, 5],
-  ];
-
-  const imgData = ctx.createImageData(PW, PH);
-  for (let y = 0; y < PH; y++) {
-    for (let x = 0; x < PW; x++) {
-      const v = lum[y * PW + x];
-      const idx = (y * PW + x) * 4;
-      if (v < 0) {
-        imgData.data[idx + 3] = 0;
-        continue;
-      }
-      const threshold = (bayer4[y & 3][x & 3] + 0.5) / 16;
-      const isLit = v > threshold;
-      // High-contrast monochrome phosphor white/cream vs deep obsidian shadow
-      if (isLit) {
-        imgData.data[idx] = 248;
-        imgData.data[idx + 1] = 244;
-        imgData.data[idx + 2] = 236;
-        imgData.data[idx + 3] = 255;
-      } else {
-        imgData.data[idx] = 10;
-        imgData.data[idx + 1] = 8;
-        imgData.data[idx + 2] = 12;
-        imgData.data[idx + 3] = 255;
-      }
-    }
-  }
-  ctx.putImageData(imgData, 0, 0);
-  return off;
-}
-
-// ============================================================================
 // PROCEDURAL YGGDRASIL MULTIVERSE TREE GENERATOR
 // ============================================================================
 function buildYggdrasilTree() {
@@ -1003,10 +852,10 @@ export default function App() {
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // Use the user's comic-ink Doom artwork for the final sequence.
+    // Use the user's pixel artwork for the final sequence.
     const doomFrame = document.createElement('iframe');
     doomFrame.src = `${import.meta.env.BASE_URL}Doom_Comic_Ink.html`;
-    doomFrame.title = 'Doom Comic Ink';
+    doomFrame.title = 'Doctor Doom';
     doomFrame.setAttribute('aria-hidden', 'true');
     Object.assign(doomFrame.style, {
       position: 'absolute',
@@ -1246,8 +1095,7 @@ export default function App() {
     hudTex.minFilter = THREE.LinearFilter;
     hudTex.magFilter = THREE.LinearFilter;
 
-    // Pre-generate Doctor Doom pixel-art buffer & Yggdrasil branches
-    const doomSprite = createDoctorDoomSprite();
+    // Pre-generate Yggdrasil branches
     const yggdrasilBranches = buildYggdrasilTree();
 
     // 7. Fullscreen CRT Post-Processing Scene
@@ -1306,8 +1154,6 @@ export default function App() {
       yggdrasilZoom: 1,
       doomOpacity: 0,
       doomScale: 1.0,
-      doomOffsetX: 0,
-      doomCityFlash: 0,
       blackout: 0,
     };
 
@@ -1798,40 +1644,6 @@ export default function App() {
       ctx.restore();
     }
 
-    // Helper: Bayer 4x4 Pixel-Art Doctor Doom Sequence
-    function drawDoctorDoom(ctx, st) {
-      if (st.doomOpacity <= 0.01 && st.doomCityFlash <= 0.01) return;
-
-      if (st.doomCityFlash > 0.5) {
-        // 1-frame high-contrast comic skyline flash right before blackout
-        ctx.save();
-        ctx.fillStyle = '#140c18';
-        ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#f5ecd8';
-        const towers = [90, 180, 260, 410, 560, 720, 860, 1020, 1140];
-        towers.forEach((tx, idx) => {
-          const tw = 65 + (idx % 3) * 35;
-          const th = 220 + ((idx * 97) % 340);
-          ctx.fillRect(tx, H - th, tw, th);
-        });
-        ctx.restore();
-        return;
-      }
-
-      ctx.save();
-      ctx.globalAlpha = st.doomOpacity;
-      ctx.imageSmoothingEnabled = false;
-
-      const drawW = W * 0.72 * st.doomScale;
-      const drawH = (drawW * doomSprite.height) / doomSprite.width;
-      const dx = (W - drawW) / 2 + st.doomOffsetX * W;
-      const dy = H - drawH + (st.doomScale - 1) * 140;
-
-      ctx.drawImage(doomSprite, dx, dy, drawW, drawH);
-      ctx.imageSmoothingEnabled = true;
-      ctx.restore();
-    }
-
     // Helper: MISSILES INCOMING & CASCADE FAILURE Warning Banners
     function drawWarningBanners(ctx, st) {
       // 1. MISSILES INCOMING hazard stripe banner
@@ -2118,20 +1930,18 @@ export default function App() {
     tl.to(s, { glitch: 0.78 }, 38.18);
     tl.to(s, { glitch: 0.28 }, 38.42);
     tl.to(s, { glitch: 0.9 }, 38.72);
-    tl.to(s, { glitch: 0.25 }, 38.92);
+    tl.to(s, { glitch: 0.12, duration: 0.08 }, 38.92);
 
-    // 00:39.0 - 00:46.5: Doom manifests through the tree and owns the final frame.
-    tl.set(s, { hudSlideY: -1, hudOpacity: 0, glitch: 0.72 }, 39.0);
-    // Let the tree remain visible behind the first corrupting apparition.
-    tl.set(s, { doomOpacity: 0.38, doomScale: 1.0, doomOffsetX: 0 }, 39.05);
-    tl.to(s, { doomOpacity: 1, doomScale: 1.12, glitch: 0.92, duration: 0.48, ease: 'power2.in' }, 39.28);
-    // A few broken frames reveal the full hooded face before the hard push-in.
-    tl.set(s, { doomOpacity: 0.18, glitch: 1 }, 39.78);
-    tl.set(s, { doomOpacity: 1, doomScale: 1.28, doomOffsetX: -0.035, glitch: 0.76 }, 39.88);
-    tl.to(s, { doomScale: 1.72, doomOffsetX: 0.015, glitch: 0.5, duration: 1.55, ease: 'power2.in' }, 40.0);
-    // Doom's final close-up fades completely before the closing gong.
-    tl.to(s, { yggdrasilOpacity: 0.38, doomScale: 2.12, doomOffsetX: -0.025, glitch: 0.86, duration: 0.35, ease: 'power2.in' }, 41.55);
-    tl.to(s, { doomOpacity: 0, yggdrasilOpacity: 0, duration: 0.45, ease: 'power2.in' }, 41.9);
+    // Keep the branches bright as the translucent portrait comes into focus.
+    tl.set(s, { hudSlideY: -1, hudOpacity: 0, glitch: 0.12 }, 39);
+    tl.set(s, { doomOpacity: 0.24, doomScale: 0.82 }, 39.05);
+    tl.to(s, { doomOpacity: 1, duration: 2.45, ease: 'sine.inOut' }, 39.05);
+    tl.to(s, {
+      doomScale: 1.04, yggdrasilZoom: 1.8,
+      duration: 2.85, ease: 'power1.in'
+    }, 39.05);
+    tl.to(s, { glitch: 1, duration: 2.85, ease: 'power2.in' }, 39.05);
+    tl.to(s, { doomOpacity: 0, yggdrasilOpacity: 0, glitch: 0.2, duration: 0.45, ease: 'power2.in' }, 41.9);
     // The figure is gone for the gong; the end card appears during its strike.
     tl.set(s, { glitch: 1 }, 42.68);
     tl.set(s, { glitch: 0.58 }, 42.8);
@@ -2174,11 +1984,11 @@ export default function App() {
       }
       const elapsed = tl.time();
       doomFrame.style.opacity = String(state.doomOpacity);
-      const glitchJitter = state.glitch * Math.sin(elapsed * 137) * 12;
-      const glitchTilt = state.glitch * Math.sin(elapsed * 91) * 1.2;
-      doomFrame.style.transform = `scale(${1 + (state.doomScale - 1) * 0.48}) translate(${state.doomOffsetX * 32 + glitchJitter}px, ${state.glitch * Math.cos(elapsed * 113) * 3}px) skewX(${glitchTilt}deg)`;
-      doomFrame.style.transformOrigin = '50% 56%';
-      doomFrame.style.filter = `contrast(${1 + state.glitch * 1.2}) saturate(${1 + state.glitch * 2.5}) hue-rotate(${Math.sin(elapsed * 83) * state.glitch * 30}deg) drop-shadow(${state.glitch * 9}px 0 #ff163c) drop-shadow(${-state.glitch * 9}px 0 #00eaff)`;
+      doomFrame.style.display = state.doomOpacity > 0 ? 'block' : 'none';
+      doomFrame.style.transform = `scale(${state.doomScale})`;
+      if (state.doomOpacity > 0) {
+        doomFrame.contentDocument?.documentElement.style.setProperty('--tear', state.glitch.toFixed(2));
+      }
       const endCardIn = Math.max(0, Math.min(1, (elapsed - 42.55) / 0.25));
       doomEndCard.style.opacity = String(endCardIn * state.power);
       doomEndCard.style.transform = `translate(${state.glitch * Math.sin(elapsed * 149) * 5}px, ${state.glitch * Math.cos(elapsed * 127) * 2}px) skewX(${state.glitch * Math.sin(elapsed * 73) * 3}deg)`;
