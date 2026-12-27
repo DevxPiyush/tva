@@ -111,7 +111,6 @@ function createTimeline(options = {}) {
   const easeFn = (name, p) => {
     const t = Math.max(0, Math.min(1, p));
     switch (name) {
-      case 'sine.inOut': return (1 - Math.cos(Math.PI * t)) / 2;
       case 'power1.out':
         return 1 - (1 - t) * (1 - t);
       case 'power1.inOut':
@@ -240,7 +239,6 @@ function createTimeline(options = {}) {
 // CONSTANTS & TIMED PA VOICE LINES
 // ============================================================================
 const TOTAL_DURATION = 46.5;
-const TREE_HOLD = 38.95;
 
 // Timed TVA Female PA voice lines (used when no custom .MP4 audio is loaded)
 const PA_LINES = [
@@ -643,9 +641,6 @@ export default function App() {
   const gongPlayedRef = useRef(false);
   const fileInputRef = useRef(null);
 
-  const [treePhase, setTreePhase] = useState(null);
-  const treeDepth = useRef(0);
-  const phaseRemaining = useRef(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -668,7 +663,6 @@ export default function App() {
     });
     customAudioRef.current = audio;
     const startAfterInteraction = () => {
-      if (!audio.paused || timelineRef.current?.time() >= TREE_HOLD) return;
       audio.muted = false;
       audio.play().then(() => {
         timelineRef.current?.play();
@@ -1565,8 +1559,7 @@ export default function App() {
       ctx.save();
       ctx.globalAlpha = st.yggdrasilOpacity;
       ctx.translate(W / 2, H * 0.55);
-      const zoom = st.yggdrasilZoom * (1 + depth);
-      ctx.scale(zoom, zoom);
+      ctx.scale(st.yggdrasilZoom, st.yggdrasilZoom);
       ctx.translate(-W / 2, -H * 0.55);
 
       // Clip cleanly inside CRT stage
@@ -1941,12 +1934,11 @@ export default function App() {
 
     // Keep the branches bright as the translucent portrait comes into focus.
     tl.set(s, { hudSlideY: -1, hudOpacity: 0, glitch: 0.12 }, 39);
-    tl.set(s, { doomScale: 0.82 }, 39);
-    tl.to(s, { doomOpacity: 0.24, duration: 0.18, ease: 'power2.out' }, 39);
-    tl.to(s, { doomOpacity: 1, duration: 2.32, ease: 'sine.inOut' }, 39.18);
+    tl.set(s, { doomOpacity: 0.24, doomScale: 0.82 }, 39.05);
+    tl.to(s, { doomOpacity: 1, duration: 2.45, ease: 'sine.inOut' }, 39.05);
     tl.to(s, {
       doomScale: 1.04, yggdrasilZoom: 1.8,
-      duration: 2.85, ease: 'sine.inOut'
+      duration: 2.85, ease: 'power1.in'
     }, 39.05);
     tl.to(s, { glitch: 1, duration: 2.85, ease: 'power2.in' }, 39.05);
     tl.to(s, { doomOpacity: 0, yggdrasilOpacity: 0, glitch: 0.2, duration: 0.45, ease: 'power2.in' }, 41.9);
@@ -1975,7 +1967,6 @@ export default function App() {
     // ============================================================================
     let rafId;
     let lastNow = performance.now();
-    let depth = 0;
 
     const renderLoop = () => {
       rafId = requestAnimationFrame(renderLoop);
@@ -1983,7 +1974,6 @@ export default function App() {
       const dt = Math.min((now - lastNow) / 1000, 0.05);
       lastNow = now;
 
-      const previousTime = tl.time();
       const soundtrack = customAudioRef.current;
       if (soundtrack && !soundtrack.paused && soundtrack.readyState >= 2) {
         // The soundtrack is the master clock. Rendering reads its playback time
@@ -1992,16 +1982,7 @@ export default function App() {
       } else if (!soundtrack) {
         tl.tick(dt);
       }
-      // Trigger only on crossing so resuming at the hold cannot pause twice.
-      if (previousTime < TREE_HOLD && tl.time() >= TREE_HOLD) {
-        soundtrack?.pause();
-        tl.pause();
-        tl.time(TREE_HOLD);
-        phaseRemaining.current = 5000;
-        setTreePhase('ready');
-      }
       const elapsed = tl.time();
-      depth += (treeDepth.current - depth) * (1 - Math.exp(-dt * 7));
       doomFrame.style.opacity = String(state.doomOpacity);
       doomFrame.style.display = state.doomOpacity > 0 ? 'block' : 'none';
       doomFrame.style.transform = `scale(${state.doomScale})`;
@@ -2213,7 +2194,7 @@ export default function App() {
   // ============================================================================
   // PLAYBACK CONTROLS
   // ============================================================================
-  const togglePlay = useCallback(() => {
+  const togglePlay = () => {
     const tl = timelineRef.current;
     if (!tl) return;
     if (tl.paused()) {
@@ -2222,12 +2203,10 @@ export default function App() {
         audio.currentTime = tl.time();
         audio.play().then(() => {
           tl.play();
-          setTreePhase(null);
           setIsPlaying(true);
         }).catch(() => {});
       } else {
         tl.play();
-        setTreePhase(null);
         setIsPlaying(true);
       }
     } else {
@@ -2238,69 +2217,7 @@ export default function App() {
         window.speechSynthesis.cancel();
       }
     }
-  }, []);
-
-  // The soundtrack stays parked while the viewer explores the branches.
-  useEffect(() => {
-    if (!treePhase || treePhase === 'ready' || !isPlaying) return;
-    const started = performance.now();
-    let finished = false;
-    const timer = setTimeout(() => {
-      finished = true;
-      treeDepth.current = 0;
-      if (treePhase === 'explore') {
-        phaseRemaining.current = 1800;
-        setTreePhase('warning');
-      } else {
-        setTreePhase(null);
-        setIsPlaying(false);
-        togglePlay();
-      }
-    }, phaseRemaining.current);
-    return () => {
-      clearTimeout(timer);
-      if (!finished) phaseRemaining.current = Math.max(0, phaseRemaining.current - (performance.now() - started));
-    };
-  }, [treePhase, isPlaying, togglePlay]);
-
-  const canExplore = isPlaying && (treePhase === 'ready' || treePhase === 'explore');
-  useEffect(() => {
-    if (!canExplore) return;
-    const move = (pixels) => {
-      if (!pixels) return;
-      setTreePhase('explore');
-      treeDepth.current = Math.max(-0.26, Math.min(1.6, treeDepth.current + pixels / 620));
-    };
-    const wheel = (event) => {
-      if (event.ctrlKey) return;
-      event.preventDefault();
-      move(event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1));
-    };
-    let lastY;
-    const touchStart = (event) => { lastY = event.touches[0].clientY; };
-    const touchMove = (event) => {
-      if (event.touches.length !== 1 || lastY === undefined) return;
-      if (event.cancelable) event.preventDefault();
-      const y = event.touches[0].clientY;
-      move((lastY - y) * 2);
-      lastY = y;
-    };
-    const keyDown = (event) => {
-      if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key)) return;
-      event.preventDefault();
-      move(event.key.endsWith('Down') ? 110 : -110);
-    };
-    window.addEventListener('wheel', wheel, { passive: false });
-    window.addEventListener('touchstart', touchStart, { passive: true });
-    window.addEventListener('touchmove', touchMove, { passive: false });
-    window.addEventListener('keydown', keyDown);
-    return () => {
-      window.removeEventListener('wheel', wheel);
-      window.removeEventListener('touchstart', touchStart);
-      window.removeEventListener('touchmove', touchMove);
-      window.removeEventListener('keydown', keyDown);
-    };
-  }, [canExplore]);
+  };
 
   const handleRestart = () => {
     const tl = timelineRef.current;
@@ -2322,8 +2239,6 @@ export default function App() {
     const tl = timelineRef.current;
     if (!tl) return;
     tl.pause();
-    treeDepth.current = 0;
-    setTreePhase(null);
     tl.time(0);
     setCurrentTime(0);
     setIsPlaying(false);
@@ -2386,21 +2301,6 @@ export default function App() {
         {/* Inner Recessed Monitor Rim */}
         <div className="relative w-full h-full rounded-[1.4rem] overflow-hidden bg-black border-[7px] border-[#0a0705] shadow-[inset_0_0_38px_rgba(0,0,0,0.98),inset_0_8px_12px_rgba(255,220,170,0.06),inset_0_-14px_20px_rgba(0,0,0,0.9)]">
           <div ref={mountRef} className="w-full h-full" />
-          {treePhase === 'ready' && (
-            <div className="absolute bottom-[7%] left-1/2 -translate-x-1/2 z-20 whitespace-nowrap bg-black/80 px-3 py-1 text-xs tracking-widest text-amber-300">
-              ↕ SCROLL TO EXPLORE
-            </div>
-          )}
-          {treePhase === 'explore' && (
-            <div className="absolute bottom-[6%] left-1/4 w-1/2 z-20 h-1 bg-black/70">
-              <div className="web-countdown" style={{ animationPlayState: isPlaying ? 'running' : 'paused' }} />
-            </div>
-          )}
-          {treePhase === 'warning' && (
-            <div role="alert" className="invasion" style={{ animationPlayState: isPlaying ? 'running' : 'paused' }}>
-              <strong>THE MULTIVERSE<br />IS BEING INVADED</strong>
-            </div>
-          )}
           <div
             aria-hidden="true"
             className="absolute inset-0 z-10 pointer-events-none rounded-[1rem]"
@@ -2418,24 +2318,9 @@ export default function App() {
         </div>
       </div>
 
-      <div className="flex flex-wrap justify-center items-center gap-3 mt-3">
-        {!treePhase && currentTime < TREE_HOLD && (
-          <button
-            onClick={() => {
-              customAudioRef.current?.pause();
-              timelineRef.current?.pause();
-              seekTo(TREE_HOLD);
-              phaseRemaining.current = 5000;
-              setTreePhase('ready');
-              setIsPlaying(true);
-            }}
-            className="rounded-lg border border-amber-500/70 bg-amber-950 px-3 py-2 text-sm font-bold text-amber-300 cursor-pointer"
-          >
-            EXPLORE WEB
-          </button>
-        )}
+      <div className="flex items-center gap-3 mt-3">
         <button
-          onClick={treePhase ? () => setIsPlaying(value => !value) : togglePlay}
+          onClick={togglePlay}
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition cursor-pointer"
         >
           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
